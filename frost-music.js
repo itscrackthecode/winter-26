@@ -51,9 +51,10 @@ if(!initialize())state('unavailable');
 // Hold both the scene and the soundtrack until the same deliberate gesture.
 // The first rendered frost frame announces readiness, so a press never starts
 // music while GPU compilation is still blocking the visual intro.
-function ready(){if(sceneReady)return;sceneReady=true;beginButton.disabled=false;opening.classList.add('is-ready');beginLabel.textContent='Press Space or tap to begin';}
+const mobileOpening=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||((navigator.maxTouchPoints||0)>0&&matchMedia('(pointer: coarse)').matches);
+function ready(){if(sceneReady)return;sceneReady=true;if(mobileOpening&&window.__frostMobileGraphicsUnavailable){opening.hidden=true;return;}beginButton.disabled=false;opening.classList.add('is-ready');beginLabel.textContent='Press Space or tap to begin';}
 window.addEventListener('frost:ready',ready,{once:true});if(window.__frostSceneReady)ready();
-function begin(e){if(!sceneReady||started||e?.isTrusted===false)return;if(e?.cancelable)e.preventDefault();started=true;sceneEl.classList.add('frost-started');opening.classList.add('is-leaving');opening.setAttribute('aria-hidden','true');beginButton.disabled=true;
+function begin(e){if(!sceneReady||started||e?.isTrusted===false||(mobileOpening&&window.__frostMobileGraphicsUnavailable))return;if(e?.cancelable)e.preventDefault();started=true;sceneEl.classList.add('frost-started');opening.classList.add('is-leaving');opening.setAttribute('aria-hidden','true');beginButton.disabled=true;
  // Both requests are made in the trusted click/keypress stack before any await.
  // Audio policy may still reject, in which case ordinary-gesture fallback remains.
  if(mode!=='none')play(true);window.__frostExperienceStarted=true;window.dispatchEvent(new Event('frost:begin'));
@@ -61,4 +62,5 @@ function begin(e){if(!sceneReady||started||e?.isTrusted===false)return;if(e?.can
  setTimeout(()=>{opening.hidden=true;},720);
 }
 beginButton.addEventListener('click',begin);
+if(mobileOpening){opening.addEventListener('click',begin);opening.addEventListener('pointerup',e=>{if(e.pointerType==='touch'||e.pointerType==='pen')begin(e);},{passive:false});}
 document.addEventListener('keydown',e=>{if(started||e.repeat||!(e.code==='Space'||e.key==='Enter'||e.key===' '))return;e.preventDefault();e.stopImmediatePropagation();if(sceneReady)begin(e);},true);

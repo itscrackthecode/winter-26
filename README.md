@@ -1,9 +1,9 @@
 # Winter 26
 
-A private cinematic winter experience.
+A cinematic winter experience.
 
-[Open the live Frostbloom experience](https://walk-in-bloom-frostbloom.sugarymuffin2.chatgpt.site)
+[Open Winter 26](https://itscrackthecode.github.io/winter-26/)
 
-This is the complete static build, including the personal letter and supplied soundtrack. Keep the repository private. GitHub Pages may publish content publicly even from a private repository; do not publish these personal contents or the soundtrack publicly without appropriate permission and rights.
+This is the static WebGL2 build. Open in a WebGL2-capable browser. Press Space or tap the opening on a mobile device to begin the motion and music. The soundtrack fades in over five seconds and is capped at 18%. The project is publicly viewable by the owner's approval. A browser with disabled or unsupported WebGL2 cannot render the full real-time 3D experience; use a supported external browser.
 
-For local viewing, serve this directory with a static HTTP server, then open `index.html`. Press Space or tap to begin; Space pauses both the animation and music. Music fades in over five seconds and is capped at 18%.
+For local viewing, serve this directory with a static HTTP server and open `index.html`.

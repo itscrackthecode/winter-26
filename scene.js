@@ -6,7 +6,25 @@ let experienceStarted=false,introReady=false,userScenePaused=false;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), sm=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)}, mix=(a,b,t)=>a+(b-a)*t;
 let seed=3917;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}const rr=(a,b)=>mix(a,b,rand());
 let renderer;
-try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){$('#fallback').hidden=false;$('#status').textContent='WebGL unavailable. Static winter scene.';window.__frostSceneReady=true;window.dispatchEvent(new Event('frost:ready'));throw e}
+const frostMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||((navigator.maxTouchPoints||0)>0&&matchMedia('(pointer: coarse)').matches);
+try{
+ if(!frostMobile)renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
+ else{
+  // Default adapter first; retry a fresh, lower-memory WebGL2 context if the phone rejects multisampling.
+  const attempts=[{antialias:true,powerPreference:'default',alpha:false,failIfMajorPerformanceCaveat:false},{antialias:false,powerPreference:'default',alpha:false,failIfMajorPerformanceCaveat:false},{antialias:false,powerPreference:'low-power',alpha:false,failIfMajorPerformanceCaveat:false}];
+  let failure;
+  for(const params of attempts){try{renderer=new T.WebGLRenderer(params);break;}catch(e){failure=e;}}
+  if(!renderer)throw failure||new Error('WebGL2 unavailable');
+ }
+}catch(e){
+ $('#fallback').hidden=false;
+ if(frostMobile){
+  window.__frostMobileGraphicsUnavailable=true;
+  $('#fallback p').textContent='This browser could not start 3D graphics. Open this link directly in Chrome or Safari, then reload.';
+  $('#status').textContent='3D graphics unavailable in this browser.';
+ }else $('#status').textContent='WebGL unavailable. Static winter scene.';
+ window.__frostSceneReady=true;window.dispatchEvent(new Event('frost:ready'));throw e;
+}
 renderer.setClearColor(0x071023);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;el.prepend(renderer.domElement);
 const scene=new T.Scene(); scene.fog=new T.FogExp2(0x11283b,.007);const camera=new T.PerspectiveCamera(45,1,.05,400), reflected=new T.PerspectiveCamera(45,1,.05,400), aim=new T.Vector3();
 const timeU={value:0}, auroraU={value:0}, freezeU={value:0}, touchU={value:new T.Vector3(0,0,-100)}, displayMoonU={value:new T.Vector3(-24,74,-166)}, mainSkyMoonU={value:0};
